@@ -4,7 +4,7 @@ pub mod users_tables_helper;
 pub mod user_debt_collateral_helper;
 use std::time::Duration;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use migration::{Migrator, MigratorTrait};
 use sea_orm::{ConnectOptions, DatabaseConnection};
 
@@ -69,10 +69,11 @@ impl IndexerDatabase {
     /// # Environment Variables
     /// * `DATABASE_URL` - Required PostgreSQL connection string
     ///
-    /// # Panics
-    /// * Panics if the DATABASE_URL environment variable is not set
+    /// # Errors
+    /// Returns an error if `DATABASE_URL` is missing or if the database connection fails.
     pub async fn get_postgres_connection() -> Result<DatabaseConnection> {
-        let postgres_url = std::env::var("DATABASE_URL").unwrap();
+        let postgres_url = std::env::var("DATABASE_URL")
+            .context("DATABASE_URL must be set before connecting to PostgreSQL")?;
 
         let mut options = ConnectOptions::new(postgres_url);
 
